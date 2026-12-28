@@ -113,7 +113,7 @@ function App() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/estimate",
+        "https://cloudwise-backend-1bcs.onrender.com/api/estimate",
         {
           method: "POST",
           headers: {
@@ -150,7 +150,7 @@ function App() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/scenarios",
+        "https://cloudwise-backend-1bcs.onrender.com/api/scenarios",
         {
           method: "POST",
           headers: {
@@ -199,7 +199,7 @@ function App() {
   const loadScenario = async (id) => {
     try {
       const response = await fetch(
-        `http://localhost:5000/api/scenarios/${id}`
+        `https://cloudwise-backend-1bcs.onrender.com/api/scenarios/${id}`
       );
 
       const data = await response.json();
@@ -276,7 +276,7 @@ function App() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/scenarios/compare",
+        "https://cloudwise-backend-1bcs.onrender.com/api/scenarios/compare",
         {
           method: "POST",
           headers: {
