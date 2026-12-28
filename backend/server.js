@@ -19,11 +19,23 @@ app.use(express.json());
 const PORT = process.env.PORT || 5000;
 
 // Neon Database Connection
+const databaseUrl = process.env.DATABASE;
+
+if (!databaseUrl) {
+  console.error("DATABASE environment variable is missing!");
+}
+
 const pool = new Pool({
-  connectionString: process.env.DATABASE,
+  connectionString: databaseUrl,
   ssl: {
     rejectUnauthorized: false
-  }
+  },
+  connectionTimeoutMillis: 10000
+});
+
+// Database connection error logging
+pool.on("error", (error) => {
+  console.error("Unexpected Database Error:", error.message);
 });
 
 // Home Route
@@ -43,6 +55,27 @@ app.get("/health", (req, res) => {
     problem: 2,
     timestamp: new Date()
   });
+});
+
+// Neon Database Connection Test
+app.get("/db-test", async (req, res) => {
+  try {
+    const result = await pool.query("SELECT NOW()");
+
+    res.status(200).json({
+      success: true,
+      message: "Neon Database Connected Successfully",
+      time: result.rows[0].now
+    });
+
+  } catch (error) {
+    console.error("Database Test Error:", error.message);
+
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
 });
 
 // Cost Estimation + Scalability
@@ -187,10 +220,6 @@ app.get("/api/scenarios/:id", async (req, res) => {
 // Compare Two Scenarios
 app.post("/api/scenarios/compare", async (req, res) => {
   try {
-    // Supports both request formats:
-    // { "id1": 1, "id2": 3 }
-    // { "scenarioIds": [1, 3] }
-
     const id1 = Number(
       req.body.id1 ?? req.body.scenarioIds?.[0]
     );
